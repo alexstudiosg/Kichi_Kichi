@@ -321,21 +321,65 @@
       </div>`;
   }
 
-  function renderPeople() {
-    const groups = ['All', ...new Set(DATA.people.map(p => p.group))];
-    const people = DATA.people
+  function peopleGroups() {
+    return ['All', ...new Set(DATA.people.map(p => p.group))];
+  }
+
+  function filteredPeople() {
+    const query = state.peopleSearch.toLowerCase().trim();
+    return DATA.people
       .filter(p => state.peopleGroup === 'All' || p.group === state.peopleGroup || (state.peopleGroup === 'External Dancers' && p.externalDancer))
-      .filter(p => [p.name, p.role, p.group, p.description].join(' ').toLowerCase().includes(state.peopleSearch.toLowerCase().trim()))
+      .filter(p => !query || [p.name, p.role, p.group, p.description].join(' ').toLowerCase().includes(query))
       .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+  }
+
+  function peopleResultsHTML() {
+    const people = filteredPeople();
+    if (!people.length) return emptyCard('No matching people', 'Try another name, role or team.');
+    return people.map(personCard).join('');
+  }
+
+  function dancerSummaryHTML() {
+    if (state.peopleGroup !== 'All' && state.peopleGroup !== 'External Dancers') return '';
+    const required = DATA.dancerSlots.reduce((sum, slot) => sum + slot.required, 0);
+    const assigned = DATA.dancerSlots.reduce((sum, slot) => sum + slot.dancers.length, 0);
+    const open = DATA.dancerSlots.reduce((sum, slot) => sum + slot.openSlots, 0);
+    return `<section class="dancer-summary-strip" aria-label="External dancer staffing summary">
+      <div><strong>${required}</strong><span>slots required</span></div>
+      <div><strong>${assigned}</strong><span>assigned</span></div>
+      <div class="open"><strong>${open}</strong><span>still open</span></div>
+    </section>`;
+  }
+
+  function updatePeopleResults() {
+    const grid = $('#peopleResults');
+    const count = $('#peopleCount');
+    const heading = $('#peopleHeading');
+    const summary = $('#dancerSummary');
+    const people = filteredPeople();
+    if (grid) grid.innerHTML = people.length ? people.map(personCard).join('') : emptyCard('No matching people', 'Try another name, role or team.');
+    if (count) count.textContent = `${people.length} profile${people.length === 1 ? '' : 's'}`;
+    if (heading) heading.textContent = state.peopleGroup === 'All' ? 'All people' : state.peopleGroup;
+    if (summary) summary.innerHTML = dancerSummaryHTML();
+  }
+
+  function renderPeople() {
+    const groups = peopleGroups();
+    const people = filteredPeople();
     return `
-      <div class="page">
+      <div class="page people-page">
         <div class="page-header"><div><p class="eyebrow">People & Roles</p><h1>Know who is responsible</h1><p class="lead">Dancers are clearly labelled as external performers and are not presented as RE&amp;S personnel.</p></div></div>
-        <div class="toolbar"><label class="search-box"><input id="peopleSearch" type="search" placeholder="Search name or role" value="${escapeHTML(state.peopleSearch)}"></label></div>
-        <div class="filter-scroll">${groups.map(g => `<button class="chip ${g === state.peopleGroup ? 'active' : ''}" data-people-group="${escapeHTML(g)}">${escapeHTML(g)}</button>`).join('')}</div>
-        ${(state.peopleGroup === 'All' || state.peopleGroup === 'External Dancers') ? `<section class="section grid-3"><div class="metric-card"><small>External dancer slots required</small><strong>${DATA.dancerSlots.reduce((sum, slot) => sum + slot.required, 0)}</strong><p>Across 11 performance times</p></div><div class="metric-card"><small>Named dancer assignments</small><strong>${DATA.dancerSlots.reduce((sum, slot) => sum + slot.dancers.length, 0)}</strong><p>Based on the latest spreadsheet</p></div><div class="metric-card"><small>Positions still open</small><strong>${DATA.dancerSlots.reduce((sum, slot) => sum + slot.openSlots, 0)}</strong><p>Both are at Great World City</p></div></section>` : ''}
-        <section class="section">
-          <div class="section-head"><div><h2>${state.peopleGroup === 'All' ? 'All people' : escapeHTML(state.peopleGroup)}</h2><p>${people.length} profile${people.length === 1 ? '' : 's'}</p></div></div>
-          <div class="people-grid">${people.map(personCard).join('')}</div>
+        <div class="toolbar people-toolbar"><label class="search-box"><span class="sr-only">Search people</span><input id="peopleSearch" type="search" inputmode="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Search name or role" value="${escapeHTML(state.peopleSearch)}"></label></div>
+        <label class="team-filter-control" for="peopleGroupSelect">
+          <span>Filter by team</span>
+          <select id="peopleGroupSelect" aria-label="Filter people by team">
+            ${groups.map(g => `<option value="${escapeHTML(g)}" ${g === state.peopleGroup ? 'selected' : ''}>${escapeHTML(g === 'All' ? 'All teams' : g)}</option>`).join('')}
+          </select>
+        </label>
+        <div id="dancerSummary">${dancerSummaryHTML()}</div>
+        <section class="section people-section">
+          <div class="section-head"><div><h2 id="peopleHeading">${state.peopleGroup === 'All' ? 'All people' : escapeHTML(state.peopleGroup)}</h2><p id="peopleCount">${people.length} profile${people.length === 1 ? '' : 's'}</p></div></div>
+          <div class="people-grid" id="peopleResults">${people.length ? people.map(personCard).join('') : emptyCard('No matching people', 'Try another name, role or team.')}</div>
         </section>
       </div>`;
   }
@@ -388,9 +432,23 @@
 
   function bindDynamicInputs() {
     const scheduleSearch = $('#scheduleSearch');
-    if (scheduleSearch) scheduleSearch.addEventListener('input', debounce(e => { state.scheduleSearch = e.target.value; render(); }, 160));
+    if (scheduleSearch) scheduleSearch.addEventListener('input', debounce(e => { state.scheduleSearch = e.target.value; render(); }, 90));
+
     const peopleSearch = $('#peopleSearch');
-    if (peopleSearch) peopleSearch.addEventListener('input', debounce(e => { state.peopleSearch = e.target.value; render(); }, 160));
+    if (peopleSearch) {
+      let frame = 0;
+      peopleSearch.addEventListener('input', e => {
+        state.peopleSearch = e.target.value;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(updatePeopleResults);
+      });
+    }
+
+    const peopleGroupSelect = $('#peopleGroupSelect');
+    if (peopleGroupSelect) peopleGroupSelect.addEventListener('change', e => {
+      state.peopleGroup = e.target.value;
+      updatePeopleResults();
+    });
   }
 
   function debounce(fn, delay) {
@@ -754,6 +812,15 @@
       const view = location.hash.replace('#', '');
       if (['today', 'mine', 'schedule', 'people', 'locations'].includes(view)) navigate(view);
     });
+    document.addEventListener('focusin', event => {
+      if (event.target.matches('input, textarea, select')) document.body.classList.add('keyboard-open');
+    });
+    document.addEventListener('focusout', event => {
+      if (!event.target.matches('input, textarea, select')) return;
+      setTimeout(() => {
+        if (!document.activeElement || !document.activeElement.matches('input, textarea, select')) document.body.classList.remove('keyboard-open');
+      }, 120);
+    });
   }
 
   async function registerServiceWorker() {
@@ -765,7 +832,7 @@
         refreshing = true;
         window.location.reload();
       });
-      state.swRegistration = await navigator.serviceWorker.register('./service-worker.js?v=1.2.0', { updateViaCache: 'none' });
+      state.swRegistration = await navigator.serviceWorker.register('./service-worker.js?v=1.3.0', { updateViaCache: 'none' });
       state.swRegistration.update();
     } catch (error) { console.warn('Service worker registration failed', error); }
   }

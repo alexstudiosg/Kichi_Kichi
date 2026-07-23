@@ -1,6 +1,6 @@
-const CACHE = 'ibb-kichi-pwa-v1.2.0';
+const CACHE = 'ibb-kichi-pwa-v1.3.0';
 const ASSETS = [
-  './', './index.html', './styles.css?v=1.2.0', './app.js?v=1.2.0', './event-data.js?v=1.2.0', './manifest.webmanifest',
+  './', './index.html', './styles.css?v=1.3.0', './app.js?v=1.3.0', './event-data.js?v=1.3.0', './manifest.webmanifest',
   './collab-logo.png', './icon-32.png', './icon-64.png', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'
 ];
 
