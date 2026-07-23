@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff4da">
+  <meta name="description" content="Personalised event schedule and manpower guide for the Ichiban Boshi × Kichi Kichi event.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="IBB × Kichi">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="icon" href="./icon-32.png" sizes="32x32">
+  <link rel="stylesheet" href="./styles.css?v=1.2.0">
+  <title>IBB × Kichi Event Schedule</title>
+</head>
+<body>
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-card">
+      <img src="./collab-logo.png" alt="Ichiban Boshi and Kichi Kichi collaboration">
+      <p>Event Schedule &amp; Manpower</p>
+      <span class="splash-loader" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <header class="app-header">
+      <button class="brand-button" id="homeButton" aria-label="Go to Today">
+        <img src="./collab-logo.png" alt="">
+        <span>
+          <strong>Event Schedule</strong>
+          <small>23–26 July 2026</small>
+        </span>
+      </button>
+      <div class="header-actions">
+        <button class="icon-button" id="installButton" aria-label="Install app" hidden>
+          <span aria-hidden="true">⇩</span>
+        </button>
+        <button class="icon-button notification-button" id="alertsButton" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <span class="badge" id="headerBadge" hidden>0</span>
+        </button>
+        <button class="profile-button" id="profileButton" aria-label="Profile and settings">
+          <span id="profileInitial">?</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content" tabindex="-1"></main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button data-view="today" class="nav-item active">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V21h-6v-6H9v6H3z"/></svg>
+        <span>Today</span>
+      </button>
+      <button data-view="mine" class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>My Plan</span>
+      </button>
+      <button data-view="schedule" class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v3M19 3v3M3 9h18M4 5h16v16H4zM8 13h3v3H8z"/></svg>
+        <span>Schedule</span>
+      </button>
+      <button data-view="people" class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6"/></svg>
+        <span>People</span>
+      </button>
+      <button data-view="locations" class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
+        <span>Places</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="overlay" id="onboardingOverlay" hidden>
+    <section class="sheet onboarding-sheet" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div id="onboardingContent"></div>
+    </section>
+  </div>
+
+  <div class="overlay" id="detailOverlay" hidden>
+    <section class="sheet detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="close-button" id="detailClose" aria-label="Close">×</button>
+      <div id="detailContent"></div>
+    </section>
+  </div>
+
+  <div class="overlay side-overlay" id="panelOverlay" hidden>
+    <section class="side-panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+      <div class="panel-header">
+        <h2 id="panelTitle">Settings</h2>
+        <button class="close-button" id="panelClose" aria-label="Close">×</button>
+      </div>
+      <div id="panelContent"></div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./event-data.js?v=1.2.0"></script>
+  <script src="./app.js?v=1.2.0"></script>
+</body>
+</html>
